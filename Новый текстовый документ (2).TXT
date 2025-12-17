@@ -1,0 +1,106 @@
+#include <iostream>
+#include <cstdlib> // Для rand() и srand()
+#include <ctime>   // Для time()
+#include <locale.h>
+
+using namespace std;
+
+int main() {
+    // Настройка для русского языка
+    setlocale(LC_ALL, "Russian");
+    
+    // Инициализация генератора случайных чисел
+    srand(time(0));
+    
+    int choice;
+    int secretNumbers[3];
+    int guessed[3] = {0, 0, 0}; // 0 - не угадано, 1 - угадано
+    int attempts = 5;
+    int guessedCount = 0;
+    
+    do {
+        // Главное меню
+        cout << "[ ] Игра \"Угадайте\"\n\n";
+        cout << "[1] Начать игру\n";
+        cout << "[2] Выйти\n\n";
+        cout << "Выберите пункт: ";
+        cin >> choice;
+        
+        if (choice == 1) {
+            // Генерация трех уникальных случайных чисел
+            secretNumbers[0] = rand() % 10 + 1;
+            
+            do {
+                secretNumbers[1] = rand() % 10 + 1;
+            } while (secretNumbers[1] == secretNumbers[0]);
+            
+            do {
+                secretNumbers[2] = rand() % 10 + 1;
+            } while (secretNumbers[2] == secretNumbers[0] || 
+                     secretNumbers[2] == secretNumbers[1]);
+            
+            // Сброс состояния игры
+            guessed[0] = guessed[1] = guessed[2] = 0;
+            guessedCount = 0;
+            attempts = 5;
+            
+            cout << "\n[+] Игра началась! Угадайте 3 числа от 1 до 10\n\n";
+            
+            // Основной игровой цикл
+            while (attempts > 0 && guessedCount < 3) {
+                cout << "[ ] Угаданные числа: [" << guessedCount << " / 3]\n";
+                cout << "[ ] Попытки: [" << attempts << "]\n";
+                
+                int guess;
+                cout << "[ ] Угадать число: ";
+                cin >> guess;
+                
+                // Проверка корректности ввода
+                if (guess < 1 || guess > 10) {
+                    cout << "[!] Ошибка: число должно быть от 1 до 10!\n\n";
+                    continue;
+                }
+                
+                // Проверка, угадано ли число
+                bool found = false;
+                for (int i = 0; i < 3; i++) {
+                    if (secretNumbers[i] == guess && guessed[i] == 0) {
+                        guessed[i] = 1;
+                        guessedCount++;
+                        found = true;
+                        break;
+                    }
+                }
+                
+                // Вывод результата
+                if (found) {
+                    cout << "[+] Вы угадали число!\n\n";
+                } else {
+                    cout << "[-] Вы не угадали число!\n\n";
+                }
+                
+                attempts--;
+                
+                // Если все числа угаданы
+                if (guessedCount == 3) {
+                    cout << "[+] Поздравляем! Вы угадали все 3 числа!\n\n";
+                }
+            }
+            
+            // Если закончились попытки
+            if (attempts == 0 && guessedCount < 3) {
+                cout << "[!] Игра окончена! У вас закончились попытки.\n";
+                cout << "[!] Загаданные числа были: ";
+                cout << secretNumbers[0] << ", " << secretNumbers[1] << ", " << secretNumbers[2] << "\n\n";
+            }
+            
+        } else if (choice == 2) {
+            cout << "\nВыход из программы...\n";
+        } else {
+            cout << "\nНеверный выбор! Попробуйте снова.\n\n";
+        }
+        
+    } while (choice != 2);
+    
+    return 0;
+}
